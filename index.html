@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Gemini BYOK SPA</title>
+  </head>
+
+  <body>
+    <div id="app">
+      <h1>Gemini BYOK SPA</h1>
+
+      <details open>
+        <summary>1) API Key（このページ内でのみ使用）</summary>
+        <p class="note">
+          この方式は BYOK（Bring Your Own Key）：あなたの鍵であなたが呼び出します。<br />
+          ※鍵はあなたのサーバーには送られませんが、このページ上では扱います（XSS等に注意）。
+        </p>
+
+        <label>
+          Gemini API Key:
+          <div class="keyRow">
+            <input id="apiKey" type="password" placeholder="AIza..." autocomplete="off" />
+            <button id="openKeyHelp" type="button" class="ghostBtn" aria-haspopup="dialog">
+              取得/安全設定ガイド
+            </button>
+          </div>
+          <div class="hintRow">
+            <span class="hintText">おすすめ: このデモ専用のキーを作り、HTTPリファラ制限 + API制限を付ける</span>
+          </div>
+        </label>
+
+        <label class="row">
+          <input id="rememberKey" type="checkbox" />
+          このブラウザに保存（localStorage / 慎重に）
+        </label>
+      </details>
+
+      <details open>
+        <summary>2) モデルと送信</summary>
+
+        <label>
+          Model:
+          <input id="model" type="text" value="gemini-2.5-flash" />
+        </label>
+
+        <label class="row">
+          <input id="stream" type="checkbox" checked />
+          ストリーミング表示（generateContentStream）
+        </label>
+
+        <label>
+          Message:
+          <textarea id="message" rows="6" placeholder="例: 『短く、要点だけで説明して』"></textarea>
+        </label>
+
+        <button id="send">Send</button>
+      </details>
+
+      <details open>
+        <summary>Response</summary>
+        <pre id="output"></pre>
+      </details>
+    </div>
+
+    <!-- API Key Guide Modal -->
+    <dialog id="keyHelpDialog" class="modal">
+      <div class="modalHeader">
+        <div>
+          <div class="modalTitle">Gemini API Key 取得と安全設定（BYOKデモ向け）</div>
+          <div class="modalSubtitle">
+            “あなたの鍵はあなたの金庫に”を守りつつ、被害範囲を小さくする設定
+          </div>
+        </div>
+
+        <form method="dialog">
+          <button class="ghostBtn" aria-label="close">閉じる</button>
+        </form>
+      </div>
+
+      <div class="modalBody">
+        <div class="callout">
+          <b>このデモで目指す安全ライン</b>
+          <ul>
+            <li>鍵をあなた（サイト作者）のサーバーに送らない（ブラウザ直呼び）</li>
+            <li>盗まれても使える場所を縛る（HTTPリファラ制限）</li>
+            <li>Gemini以外に転用されないように縛る（API制限）</li>
+          </ul>
+        </div>
+
+        <details open>
+          <summary>Step A: Google AI Studio で API Key を作る</summary>
+          <ol>
+            <li>
+              Google AI Studio を開く:
+              <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">aistudio.google.com</a>
+            </li>
+            <li>
+              左側のメニュー（Dashboard）から <b>API Keys</b> を開き、<b>Create API key</b>。
+              <div class="miniNote">
+                AI Studio では API Keys ページでキーを作成/管理できます。
+                既存のCloudプロジェクトを使う場合は Projects から Import projects する導線もあります。
+              </div>
+            </li>
+            <li>
+              表示されたキーをコピー（この画面を閉じる前に控える）。
+            </li>
+          </ol>
+
+          <div class="divider"></div>
+
+          <details>
+            <summary>（補足）プロジェクトが見えないとき: Import projects</summary>
+            <ol>
+              <li>AI Studio → Dashboard → <b>Projects</b></li>
+              <li><b>Import projects</b> を押して、プロジェクト名/IDで検索 → Import</li>
+              <li>その後 Dashboard → <b>API Keys</b> で、インポートしたプロジェクトを選んでキー作成</li>
+            </ol>
+          </details>
+        </details>
+
+        <details open>
+          <summary>Step B: Google Cloud Console で “安全な制限” を付ける</summary>
+          <p class="miniNote">
+            推奨は <b>アプリケーション制限</b>（HTTP リファラ）と <b>API 制限</b>（Generative Language API）の両方。
+          </p>
+
+          <ol>
+            <li>
+              Cloud Console の Credentials（認証情報）を開く:
+              <a
+                href="https://console.cloud.google.com/apis/credentials"
+                target="_blank"
+                rel="noopener noreferrer"
+              >APIs & Services → Credentials</a>
+            </li>
+            <li>対象の API Key 名をクリックして編集画面へ</li>
+            <li>
+              <b>Application restrictions</b> → <b>Websites (HTTP referrers)</b> を選択
+              <div class="miniNote">
+                HTTP リファラ制限には <code>*</code> ワイルドカードが使え、<b>ポート番号も含められます</b>。
+              </div>
+            </li>
+            <li>
+              <b>Website restrictions</b> に許可する参照元を追加
+              <div class="callout subtle">
+                <b>このページ用のおすすめ入力例</b>
+                <div class="miniNote">いま開いているページのホスト:</div>
+                <code id="currentHost">(loading...)</code>
+
+                <div class="miniNote" style="margin-top: 10px;">
+                  “単一ホストを許可”の例（2つ入れるのが定番）:
+                </div>
+                <ul class="monoList" id="referrerExamples"></ul>
+
+                <div class="miniNote">
+                  ※ pages.dev のような共有ドメインで <code>*.pages.dev/*</code> を入れると範囲が広すぎます。
+                  “自分のサブドメインだけ”を許可してください。
+                </div>
+              </div>
+            </li>
+            <li>
+              <b>API restrictions</b> → <b>Restrict key</b> を選び、
+              <b>Generative Language API</b>（Gemini API）だけに制限
+              <div class="miniNote">
+                AI Studio では「制限なし」または「Generative Language API に制限されたキー」だけが表示対象になる旨の記載があります。
+              </div>
+            </li>
+            <li><b>Save</b> で保存</li>
+          </ol>
+
+          <details>
+            <summary>よくある詰まりポイント（失敗しがちな所）</summary>
+            <ul>
+              <li>
+                <b>ローカル開発が弾かれる</b> → <code>localhost:5173</code>（または実際のポート）を許可リストに入れる
+              </li>
+              <li>
+                <b>“ページ単位”で細かく制限すると動かない場合</b> → 一部ブラウザはクロスオリジンで “originだけ” しか送らない実装があり、
+                パス指定の制限だと一致しないことがあります。まずはドメイン/ホスト単位で。 
+              </li>
+              <li>
+                <b>キーがAI Studioに見えない</b> → API 制限が Generative Language API 以外になっている可能性
+              </li>
+            </ul>
+          </details>
+        </details>
+
+        <details open>
+          <summary>Step C: このページでテストする</summary>
+          <ol>
+            <li>このページの API Key 欄に貼り付け</li>
+            <li>Message に文章を入れて Send</li>
+            <li>うまくいかない場合は Step B の制限を再確認</li>
+          </ol>
+
+          <div class="divider"></div>
+
+          <div class="miniNote">
+            事故ったら：キーを無効化/削除して新しいキーに差し替え（“鍵のローテ”が最強の消火器）
+          </div>
+        </details>
+      </div>
+
+      <div class="modalFooter">
+        <form method="dialog">
+          <button class="ghostBtn">閉じる</button>
+        </form>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
