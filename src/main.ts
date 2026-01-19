@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 
 const elApiKey = document.querySelector<HTMLInputElement>("#apiKey")!;
 const elRemember = document.querySelector<HTMLInputElement>("#rememberKey")!;
-const elModel = document.querySelector<HTMLInputElement>("#model")!;
+const elModel = document.querySelector<HTMLSelectElement>("#model")!;
 const elStream = document.querySelector<HTMLInputElement>("#stream")!;
 const elMessage = document.querySelector<HTMLTextAreaElement>("#message")!;
 const elSend = document.querySelector<HTMLButtonElement>("#send")!;

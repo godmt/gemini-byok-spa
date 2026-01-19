@@ -14,7 +14,7 @@
         <summary>1) API Key（このページ内でのみ使用）</summary>
         <p class="note">
           この方式は BYOK（Bring Your Own Key）：あなたの鍵であなたが呼び出します。<br />
-          ※鍵はあなたのサーバーには送られませんが、このページ上では扱います（XSS等に注意）。
+          ※鍵はサーバーには送られませんが、このページ上では扱います（XSS等に注意）。
         </p>
 
         <label>
@@ -41,7 +41,12 @@
 
         <label>
           Model:
-          <input id="model" type="text" value="gemini-2.5-flash" />
+          <select id="model">
+            <option value="gemini-3-pro-preview">gemini-3-pro-preview</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+            <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+          </select>
         </label>
 
         <label class="row">
@@ -51,7 +56,7 @@
 
         <label>
           Message:
-          <textarea id="message" rows="6" placeholder="例: 『短く、要点だけで説明して』"></textarea>
+          <textarea id="message" rows="6" placeholder="例: サイコロを2つ振ります。出た目の合計が7になる確率はどれくらいですか？"></textarea>
         </label>
 
         <button id="send">Send</button>

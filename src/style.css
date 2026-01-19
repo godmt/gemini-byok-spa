@@ -1,38 +1,120 @@
+/* =========================
+   Dark Theme (CSS-only)
+   ========================= */
+
 :root {
+  color-scheme: dark;
+
+  --bg: #0b0f14;
+  --panel: #0f1621;
+  --panel2: #121b28;
+  --text: #e7eef7;
+  --muted: #a9b7c8;
+  --border: rgba(231, 238, 247, 0.12);
+  --border2: rgba(231, 238, 247, 0.18);
+  --shadow: rgba(0, 0, 0, 0.55);
+
+  --accent: #7cc4ff;
+  --accent2: #a9ffcf;
+
+  --danger: #ff6b6b;
+  --ok: #4ade80;
+
+  --radius: 14px;
+  --radius2: 18px;
+  --pad: 14px;
+
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(1200px 700px at 20% -10%, rgba(124, 196, 255, 0.12), transparent 60%),
+    radial-gradient(900px 650px at 80% 0%, rgba(169, 255, 207, 0.10), transparent 55%),
+    var(--bg);
+  color: var(--text);
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
 }
 
 #app {
-  max-width: 860px;
+  max-width: 920px;
   margin: 24px auto;
   padding: 0 16px 40px;
 }
 
 h1 {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
   font-size: 22px;
+  letter-spacing: 0.2px;
 }
 
 details {
-  border: 1px solid #ddd;
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 70%),
+    var(--panel);
   padding: 12px 12px 10px;
   margin: 12px 0;
+  box-shadow: 0 10px 30px var(--shadow);
 }
 
 summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 750;
   margin-bottom: 8px;
+  color: var(--text);
 }
 
 label {
   display: block;
   margin: 10px 0;
+  color: var(--text);
 }
 
 .row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hintRow {
+  margin-top: 6px;
+}
+.hintText {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.keyRow {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -40,31 +122,69 @@ label {
 
 input[type="text"],
 input[type="password"],
-textarea {
+textarea,
+select {
   width: 100%;
   box-sizing: border-box;
-  padding: 10px;
-  border-radius: 10px;
-  border: 1px solid #ccc;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border2);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
+  outline: none;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(124, 196, 255, 0.45);
+  box-shadow: 0 0 0 4px rgba(124, 196, 255, 0.12);
+}
+
+/* --- Select dropdown list (options) in dark theme --- */
+select {
+  color-scheme: dark;              /* ブラウザにダークUIを優先させる */
+}
+
+/* 開いた候補リスト（option） */
+select option,
+select optgroup {
+  background-color: var(--panel2); /* 既に使ってる暗いパネル色 */
+  color: var(--text);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 110px;
 }
 
 button {
   padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid #333;
-  background: white;
+  border-radius: 12px;
+  border: 1px solid rgba(231, 238, 247, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
   cursor: pointer;
+  transition: transform 80ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+button:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(231, 238, 247, 0.30);
+}
+
+button:active {
+  transform: translateY(1px);
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
-.note {
-  margin: 8px 0 0;
-  color: #444;
-  font-size: 13px;
+.ghostBtn {
+  white-space: nowrap;
 }
 
 #output {
@@ -72,4 +192,159 @@ button:disabled {
   word-break: break-word;
   min-height: 120px;
   margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* =========================
+   Dialog (Modal)
+   ========================= */
+
+dialog.modal {
+  width: min(920px, 96vw);
+  max-width: 96vw;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius2);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 70%),
+    var(--panel);
+  color: var(--text);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.modalHeader,
+.modalFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modalFooter {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+}
+
+.modalTitle {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.modalSubtitle {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.modalBody {
+  padding: 14px 14px 16px;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: 14px 0;
+}
+
+.callout {
+  border: 1px solid rgba(124, 196, 255, 0.20);
+  background: rgba(124, 196, 255, 0.06);
+  border-radius: 14px;
+  padding: 12px 12px;
+  margin: 12px 0;
+  color: var(--text);
+}
+
+.callout.subtle {
+  border-color: rgba(169, 255, 207, 0.18);
+  background: rgba(169, 255, 207, 0.06);
+}
+
+.miniNote {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+/* details inside dialog */
+dialog.modal details {
+  max-width: 100%;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: none;
+}
+
+/* Prevent long tokens from stretching dialog */
+dialog.modal code,
+dialog.modal pre {
+  max-width: 100%;
+  font-family: var(--mono);
+}
+
+/* long examples: horizontal scroll */
+dialog.modal .monoList code,
+dialog.modal #currentHost {
+  display: block;
+  white-space: pre;
+  overflow-x: auto;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+/* smaller code can wrap */
+dialog.modal .miniNote code,
+dialog.modal .callout code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Nice list styling inside modal */
+dialog.modal ol,
+dialog.modal ul {
+  padding-left: 20px;
+}
+
+dialog.modal li {
+  margin: 6px 0;
+}
+
+.monoList {
+  list-style: none;
+  padding-left: 0 !important;
+  margin: 10px 0 0;
+}
+
+.monoList li {
+  margin: 8px 0;
+}
+
+/* Make nested details a bit tighter */
+dialog.modal details details {
+  background: rgba(0, 0, 0, 0.10);
+}
+
+/* Optional: make <summary> stand out a tad */
+dialog.modal summary {
+  color: var(--text);
+}
+
+dialog.modal summary:hover {
+  color: var(--accent);
 }
